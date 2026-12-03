@@ -15,6 +15,8 @@ failure fails `trunk build --release`. It reads every file under <dir> and fails
 - any `#` in a .txt: robots.txt's comment (RFC 9309) runs from `#` to the line's
   end, on a line of its own or after a rule, and robots.txt names no URL with a
   fragment;
+- a missing file the build always holds (REQUIRED_FILES, and one of each of
+  REQUIRED_SUFFIXES), so an empty or wrong folder fails instead of passing;
 - a file of any other type: every file is read by a rule here or is a binary
   type named in BINARY, so a new text type gets a rule before it ships, and a
   source map (.map) or a file with no extension never ships unread.
@@ -34,13 +36,19 @@ import sys
 HTML_LIKE = (".html", ".svg", ".xml", ".webmanifest")
 WASM_NEEDLES = (b"/.cargo/registry", b"/home/")
 WASM_SECTIONS = ("producers", "name")
+# What a release build always holds: a folder without them isn't this site's build, so a check of
+# it (an empty or wrong folder) fails instead of passing on nothing.
+REQUIRED_FILES = ("index.html", "404.html", "robots.txt", "sitemap.xml")
+REQUIRED_SUFFIXES = (".wasm", ".js")
 BINARY = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico", ".woff", ".woff2")
 
 # After one of these, a `/` starts a regex literal rather than a division.
 REGEX_AFTER_PUNCT = set("(,=:[!&|?{};+-*%<>~^")
+# Words after which a "/" starts a regex. Only reserved words: "of", "yield" and "await" can be
+# identifiers ("let of = 4; of / 2"), and reading a division as a regex would skip a real comment.
 REGEX_AFTER_WORDS = {
-    "return", "typeof", "instanceof", "in", "of", "new", "delete", "void",
-    "throw", "case", "do", "else", "yield", "await",
+    "return", "typeof", "instanceof", "in", "new", "delete", "void",
+    "throw", "case", "do", "else",
 }
 
 
@@ -246,6 +254,13 @@ def main(argv):
             rel = os.path.relpath(path, root)
             checked += 1
             problems += check_file(path, rel)
+    names = [os.path.relpath(os.path.join(b, f), root) for b, _, fs in os.walk(root) for f in fs]
+    for required in REQUIRED_FILES:
+        if required not in names:
+            problems.append(f"{required}: missing (a release build always holds it)")
+    for suffix in REQUIRED_SUFFIXES:
+        if not any(n.endswith(suffix) for n in names):
+            problems.append(f"no {suffix} file (a release build always holds one)")
     for p in problems:
         print(f"check_dist: FAIL {p}")
     if problems:
