@@ -1,0 +1,244 @@
+"""Fail when a built site would send the public anything meant for us.
+
+    python3 -I tools/check_dist.py <dir>
+
+Trunk.toml runs it after every release build, on the staging directory, so a
+failure fails `trunk build --release`. It reads every file under <dir> and fails on:
+
+- a comment in a page or a text asset: `<!--` in .html, .svg, .xml or
+  .webmanifest; `/*` in CSS, in .css files and in each page's <style> blocks;
+  `//` or `/*` in JavaScript, in .js files and in each page's inline <script>
+  blocks (the wasm-bindgen glue included: trunk's minify strips its comments);
+- `sourceMappingURL` in any file;
+- in a .wasm: the build machine's paths (`/.cargo/registry`, `/home/`), and a
+  `producers` or `name` custom section.
+
+Comment markers inside JavaScript and CSS strings (and JavaScript regex
+literals and template literals) are not comments, so the scan reads past them.
+A regex literal it can't tell from a division makes it read a comment where
+there isn't one: the check then fails, which is the safe side; it never passes
+a real comment.
+
+Stdlib only.
+"""
+import os
+import re
+import sys
+
+HTML_LIKE = (".html", ".svg", ".xml", ".webmanifest")
+WASM_NEEDLES = (b"/.cargo/registry", b"/home/")
+WASM_SECTIONS = ("producers", "name")
+
+# After one of these, a `/` starts a regex literal rather than a division.
+REGEX_AFTER_PUNCT = set("(,=:[!&|?{};+-*%<>~^")
+REGEX_AFTER_WORDS = {
+    "return", "typeof", "instanceof", "in", "of", "new", "delete", "void",
+    "throw", "case", "do", "else", "yield", "await",
+}
+
+
+def js_comments(src):
+    """Yield (offset, text) for each comment in JavaScript source."""
+    i, n = 0, len(src)
+    prev = ""  # the last significant token: a punctuator, or a word
+    braces = []  # for each open `${` in a template literal, the brace depth inside it
+    while i < n:
+        c = src[i]
+        if c in " \t\r\n":
+            i += 1
+            continue
+        if src.startswith("//", i):
+            end = src.find("\n", i)
+            end = n if end < 0 else end
+            yield i, src[i:end]
+            i = end
+            continue
+        if src.startswith("/*", i):
+            end = src.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            yield i, src[i:end]
+            i = end
+            continue
+        if c in "'\"":
+            i += 1
+            while i < n and src[i] != c:
+                i += 2 if src[i] == "\\" else 1
+            i += 1
+            prev = "str"
+            continue
+        if c == "`" or (c == "}" and braces and braces[-1] == 0):
+            if c == "}":
+                braces.pop()
+            i += 1
+            while i < n and src[i] != "`":
+                if src[i] == "\\":
+                    i += 2
+                elif src.startswith("${", i):
+                    braces.append(0)
+                    i += 2
+                    break
+                else:
+                    i += 1
+            else:
+                i += 1
+                prev = "str"
+            if braces and src[i - 2:i] == "${":
+                prev = "{"
+            continue
+        if c == "/" and (prev == "" or prev in REGEX_AFTER_PUNCT or prev in REGEX_AFTER_WORDS):
+            i += 1
+            in_class = False
+            while i < n:
+                ch = src[i]
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == "[":
+                    in_class = True
+                elif ch == "]":
+                    in_class = False
+                elif ch == "/" and not in_class:
+                    break
+                elif ch == "\n":
+                    break
+                i += 1
+            i += 1
+            while i < n and (src[i].isalnum() or src[i] == "_"):
+                i += 1
+            prev = "regex"
+            continue
+        m = re.compile(r"[A-Za-z0-9_$]+").match(src, i)
+        if m:
+            prev = m.group(0)
+            i = m.end()
+            continue
+        if c == "{" and braces:
+            braces[-1] += 1
+        elif c == "}" and braces:
+            braces[-1] -= 1
+        prev = c
+        i += 1
+
+
+def css_comments(src):
+    """Yield (offset, text) for each comment in CSS source."""
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if c in "'\"":
+            i += 1
+            while i < n and src[i] != c and src[i] != "\n":
+                i += 2 if src[i] == "\\" else 1
+            i += 1
+            continue
+        if src.startswith("/*", i):
+            end = src.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            yield i, src[i:end]
+            i = end
+            continue
+        i += 1
+
+
+def leb128(b, i):
+    value = shift = 0
+    while True:
+        byte = b[i]
+        i += 1
+        value |= (byte & 0x7F) << shift
+        shift += 7
+        if byte < 0x80:
+            return value, i
+
+
+def wasm_custom_sections(b):
+    """Return the names of a wasm module's custom sections, in order."""
+    if b[:4] != b"\0asm":
+        raise ValueError("not a wasm module")
+    names, i = [], 8
+    while i < len(b):
+        sid = b[i]
+        size, body = leb128(b, i + 1)
+        if sid == 0:
+            length, at = leb128(b, body)
+            names.append(b[at:at + length].decode("utf-8", "replace"))
+        i = body + size
+    return names
+
+
+def line_of(text, offset):
+    return text.count("\n", 0, offset) + 1
+
+
+def short(text):
+    text = " ".join(text.split())
+    return text if len(text) <= 70 else text[:67] + "..."
+
+
+def check_file(path, rel):
+    problems = []
+    data = open(path, "rb").read()
+    if b"sourceMappingURL" in data:
+        problems.append(f"{rel}: sourceMappingURL")
+    if rel.endswith(".wasm"):
+        for needle in WASM_NEEDLES:
+            count = data.count(needle)
+            if count:
+                problems.append(f"{rel}: {count} x {needle.decode()} (a build-machine path)")
+        for name in wasm_custom_sections(data):
+            if name in WASM_SECTIONS:
+                problems.append(f"{rel}: a `{name}` custom section")
+        return problems
+    lower = rel.lower()
+    if not lower.endswith(HTML_LIKE + (".css", ".js", ".mjs")):
+        return problems
+    text = data.decode("utf-8", "replace")
+    if lower.endswith(HTML_LIKE):
+        for m in re.finditer(r"<!--", text):
+            end = text.find("-->", m.start())
+            body = text[m.start():(len(text) if end < 0 else end + 3)]
+            problems.append(f"{rel}:{line_of(text, m.start())}: HTML comment: {short(body)}")
+    if lower.endswith(".html"):
+        for m in re.finditer(r"<(script|style)\b([^>]*)>(.*?)</\1\s*>", text, re.S | re.I):
+            tag, attrs, body = m.group(1).lower(), m.group(2), m.group(3)
+            if tag == "script" and re.search(r"\bsrc\s*=", attrs, re.I):
+                continue
+            if tag == "script" and re.search(r"\btype\s*=\s*[\"']?application/(ld\+)?json", attrs, re.I):
+                continue
+            scan = js_comments if tag == "script" else css_comments
+            for off, comment in scan(body):
+                at = m.start(3) + off
+                problems.append(f"{rel}:{line_of(text, at)}: comment in an inline <{tag}>: {short(comment)}")
+    elif lower.endswith(".css"):
+        for off, comment in css_comments(text):
+            problems.append(f"{rel}:{line_of(text, off)}: CSS comment: {short(comment)}")
+    elif lower.endswith((".js", ".mjs")):
+        for off, comment in js_comments(text):
+            problems.append(f"{rel}:{line_of(text, off)}: JS comment: {short(comment)}")
+    return problems
+
+
+def main(argv):
+    if len(argv) != 2 or not os.path.isdir(argv[1]):
+        print("usage: check_dist.py <dir>", file=sys.stderr)
+        return 2
+    root = argv[1]
+    problems, checked = [], 0
+    for base, dirs, files in os.walk(root):
+        dirs.sort()
+        for name in sorted(files):
+            path = os.path.join(base, name)
+            rel = os.path.relpath(path, root)
+            checked += 1
+            problems += check_file(path, rel)
+    for p in problems:
+        print(f"check_dist: FAIL {p}")
+    if problems:
+        print(f"CHECK_DIST: FAIL ({len(problems)} problems in {checked} files)")
+        return 1
+    print(f"CHECK_DIST: PASS ({checked} files)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

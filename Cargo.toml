@@ -10,3 +10,8 @@ console_error_panic_hook = "0.1.7"
 leptos = { version = "0.7.8", features = ["csr"] }
 leptos-use = "0.15.7"
 png = "0.17.16"
+
+# The release build's .wasm carries no symbol names and no producers section from rustc (wasm-ld
+# --strip-all). Debug info is already off in release. tools/check_dist.py checks the built site.
+[profile.release]
+strip = true
