@@ -11,7 +11,13 @@ failure fails `trunk build --release`. It reads every file under <dir> and fails
   blocks (the wasm-bindgen glue included: trunk's minify strips its comments);
 - `sourceMappingURL` in any file;
 - in a .wasm: the build machine's paths (`/.cargo/registry`, `/home/`), and a
-  `producers` or `name` custom section.
+  `producers` or `name` custom section;
+- any `#` in a .txt: robots.txt's comment (RFC 9309) runs from `#` to the line's
+  end, on a line of its own or after a rule, and robots.txt names no URL with a
+  fragment;
+- a file of any other type: every file is read by a rule here or is a binary
+  type named in BINARY, so a new text type gets a rule before it ships, and a
+  source map (.map) or a file with no extension never ships unread.
 
 Comment markers inside JavaScript and CSS strings (and JavaScript regex
 literals and template literals) are not comments, so the scan reads past them.
@@ -28,6 +34,7 @@ import sys
 HTML_LIKE = (".html", ".svg", ".xml", ".webmanifest")
 WASM_NEEDLES = (b"/.cargo/registry", b"/home/")
 WASM_SECTIONS = ("producers", "name")
+BINARY = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico", ".woff", ".woff2")
 
 # After one of these, a `/` starts a regex literal rather than a division.
 REGEX_AFTER_PUNCT = set("(,=:[!&|?{};+-*%<>~^")
@@ -190,7 +197,15 @@ def check_file(path, rel):
                 problems.append(f"{rel}: a `{name}` custom section")
         return problems
     lower = rel.lower()
+    if lower.endswith(".txt"):
+        text = data.decode("utf-8", "replace")
+        for m in re.finditer(r"#", text):
+            problems.append(f"{rel}:{line_of(text, m.start())}: '#' in a text file (a robots.txt comment)")
+        return problems
+    if lower.endswith(BINARY):
+        return problems
     if not lower.endswith(HTML_LIKE + (".css", ".js", ".mjs")):
+        problems.append(f"{rel}: a file of a type no rule reads: give it a rule, or name it in BINARY")
         return problems
     text = data.decode("utf-8", "replace")
     if lower.endswith(HTML_LIKE):
