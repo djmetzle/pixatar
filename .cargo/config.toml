@@ -1,0 +1,4 @@
+[build]
+# Every rustc runs through this, which remaps the build machine's paths (the home directory, the
+# cargo registry, the checkout) out of what the build emits. See the script.
+rustc-wrapper = "tools/rustc-remap.sh"

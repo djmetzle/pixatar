@@ -1,0 +1,12 @@
+[build]
+# Minify the release build's index.html, the hashed stylesheet and the wasm-bindgen JavaScript, which
+# drops their comments. The source files are unchanged.
+minify = "on_release"
+
+# Nothing served carries a comment, a source map or a build-machine path: tools/strip_dist.py takes
+# the HTML comments out of the files trunk copies as-is and the name and producers sections out of
+# the .wasm, then tools/check_dist.py checks the result.
+[[hooks]]
+stage = "post_build"
+command = "sh"
+command_arguments = ["tools/post-build.sh"]
