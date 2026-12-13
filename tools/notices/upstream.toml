@@ -7,11 +7,11 @@
 
 [[crate]]
 name = "any_spawner"
-version = "0.2.0"
+version = "0.3.0"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/d665dd4b89151e5d797df3db5cd2260cbe1e8fae/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/9b2e313d20c89603ddc0deb7b1133e60c877faed/LICENSE"
 
 [[crate]]
 name = "const_str_slice_concat"
@@ -30,52 +30,63 @@ sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
 source = "https://github.com/leptos-rs/leptos/blob/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/LICENSE"
 
 [[crate]]
+name = "erased"
+version = "0.1.2"
+license = "MIT"
+file = "licenses/erased-authors.LICENSE"
+sha256 = "3d90676153bccc9c641bee8443b52f4e68570184146b38362785042abe70f50f"
+source = "https://github.com/JonathanBrouwer/erased/tree/60eebad28ab2578a6322199099b8a07035438008"
+note = "Neither the crate nor its repository carries a license file or copyright line (checked at the published commit and on master, 2026-12-13); Cargo.toml declares MIT and names the authors. The file is MIT's text with a copyright line naming them, and says so. refresh_upstream.py fails on a new version (no LICENSE to fetch): look again by hand."
+
+[[crate]]
 name = "hydration_context"
-version = "0.2.1"
+version = "0.3.2"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/1b8ad581142a20310df2f68a7bc34bc48fc5211b/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/8298e2bce93183cb698adfd42fba06848817b80e/LICENSE"
+note = "The commit this version was published from (.cargo_vcs_info.json: 95f574434a11ba607d58bc0018d3ab5a17e7ac8b) isn't in the public repository. The repository's LICENSE has one commit in its history, e587d985 (2022-07-31), and the same blob (77d5625c) before and after this version's publication (2026-10-05), so it is cited at leptos 0.8.23's published commit."
 
 [[crate]]
 name = "leptos"
-version = "0.7.8"
+version = "0.8.23"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/8298e2bce93183cb698adfd42fba06848817b80e/LICENSE"
 
 [[crate]]
 name = "leptos_config"
-version = "0.7.8"
+version = "0.8.10"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/LICENSE"
 
 [[crate]]
 name = "leptos_dom"
-version = "0.7.8"
+version = "0.8.8"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/da62c0cb9a1d814cf480c2f1dae5f67f4ea4773f/LICENSE"
 
 [[crate]]
 name = "leptos_hot_reload"
-version = "0.7.8"
+version = "0.8.7"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/8298e2bce93183cb698adfd42fba06848817b80e/LICENSE"
+note = "The commit this version was published from (.cargo_vcs_info.json: 58fe6c1ad0cd175e9c8ec204895a9739d52fda16) isn't in the public repository. The repository's LICENSE has one commit in its history, e587d985 (2022-07-31), and the same blob (77d5625c) before and after this version's publication (2026-10-05), so it is cited at leptos 0.8.23's published commit."
 
 [[crate]]
 name = "leptos_server"
-version = "0.7.8"
+version = "0.8.8"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE"
 
 [[crate]]
 name = "next_tuple"
@@ -103,48 +114,48 @@ source = "https://github.com/leptos-rs/leptos/blob/6865c1f951bfa0bc5b107aa69286a
 
 [[crate]]
 name = "reactive_graph"
-version = "0.1.8"
+version = "0.2.16"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/fa7f7bd30bf3b835c00bf4878339d8672a94490a/LICENSE"
 
 [[crate]]
 name = "reactive_stores"
-version = "0.1.8"
+version = "0.4.4"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE"
 
 [[crate]]
 name = "rstml"
-version = "0.12.1"
+version = "0.13.1"
 license = "MIT"
 file = "licenses/rs-tml-rstml.LICENSE"
 sha256 = "f99321bd5b3678fae12d43f1ae77064b2a0f6db3646c36d5171a38ecd01e744c"
-source = "https://github.com/rs-tml/rstml/blob/dfa36937d343340916cae8e13b9a9c4315acdc0e/LICENSE"
+source = "https://github.com/rs-tml/rstml/blob/9fe0f4616a8224d37d64a53fa91722a08d736952/LICENSE"
 
 [[crate]]
 name = "server_fn"
-version = "0.7.8"
+version = "0.8.13"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/30fa4e039455bea69c9467e8ec45cad7fce0722f/LICENSE"
 
 [[crate]]
 name = "tachys"
-version = "0.1.9"
+version = "0.2.19"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/61a23b81760d04b3d91626151613d1f88be0f219/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE"
 
 [[crate]]
 name = "throw_error"
-version = "0.2.0"
+version = "0.3.1"
 license = "MIT"
 file = "licenses/leptos-rs-leptos.LICENSE"
 sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
-source = "https://github.com/leptos-rs/leptos/blob/d665dd4b89151e5d797df3db5cd2260cbe1e8fae/LICENSE"
+source = "https://github.com/leptos-rs/leptos/blob/43359694b6596f88d911b9c8d8d92a121c27d0ce/LICENSE"
