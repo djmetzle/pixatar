@@ -14,7 +14,9 @@ failure fails `trunk build --release`. It reads every file under <dir> and fails
   `producers` or `name` custom section;
 - any `#` in a .txt: robots.txt's comment (RFC 9309) runs from `#` to the line's
   end, on a line of its own or after a rule, and robots.txt names no URL with a
-  fragment;
+  fragment. THIRD_PARTY_NOTICES.txt has its own rule instead, since license
+  texts aren't robots rules: it must be UTF-8, open with its generated header,
+  and hold no build-machine path (NOTICE_NEEDLES); it has no comment syntax;
 - a missing file the build always holds (REQUIRED_FILES, and one of each of
   REQUIRED_SUFFIXES), so an empty or wrong folder fails instead of passing;
 - a file of any other type: every file is read by a rule here or is a binary
@@ -38,7 +40,11 @@ WASM_NEEDLES = (b"/.cargo/registry", b"/home/")
 WASM_SECTIONS = ("producers", "name")
 # What a release build always holds: a folder without them isn't this site's build, so a check of
 # it (an empty or wrong folder) fails instead of passing on nothing.
-REQUIRED_FILES = ("index.html", "404.html", "robots.txt", "sitemap.xml")
+REQUIRED_FILES = ("index.html", "404.html", "robots.txt", "sitemap.xml", "THIRD_PARTY_NOTICES.txt")
+# The licenses of the crates in the .wasm (tools/notices/notices.sh): its own rule, not robots.txt's.
+NOTICES = "THIRD_PARTY_NOTICES.txt"
+NOTICES_HEADER = "Third-party software in pixatar\n"
+NOTICE_NEEDLES = ("/home/", "/.cargo/registry", "/tmp/", "/root/")
 REQUIRED_SUFFIXES = (".wasm", ".js")
 BINARY = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico", ".woff", ".woff2")
 
@@ -205,6 +211,17 @@ def check_file(path, rel):
                 problems.append(f"{rel}: a `{name}` custom section")
         return problems
     lower = rel.lower()
+    if rel == NOTICES:
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as e:
+            return problems + [f"{rel}: not UTF-8 ({e.reason} at byte {e.start})"]
+        if not text.startswith(NOTICES_HEADER):
+            problems.append(f"{rel}: doesn't open with its generated header ({NOTICES_HEADER.strip()!r})")
+        for needle in NOTICE_NEEDLES:
+            if needle in text:
+                problems.append(f"{rel}:{line_of(text, text.find(needle))}: {needle} (a build-machine path)")
+        return problems
     if lower.endswith(".txt"):
         text = data.decode("utf-8", "replace")
         for m in re.finditer(r"#", text):
