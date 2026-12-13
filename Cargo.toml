@@ -10,7 +10,10 @@ console_error_panic_hook = "0.1.7"
 leptos = { version = "0.8.23", features = ["csr"] }
 png = "0.18.1"
 
-# The release build's .wasm carries no symbol names and no producers section from rustc (wasm-ld
-# --strip-all). Debug info is already off in release. tools/check_dist.py checks the built site.
+# The release build strips debug info only (Cargo's own release default, written out): the standard
+# library's debug info goes, and the target_features section stays for wasm-bindgen, which reads it to
+# know which Wasm features are on (`strip = true`, wasm-ld --strip-all, removed it and wasm-bindgen
+# warned). tools/strip_dist.py takes the name and producers sections out after wasm-bindgen, and
+# tools/check_dist.py checks the built site.
 [profile.release]
-strip = true
+strip = "debuginfo"
