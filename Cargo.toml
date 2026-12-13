@@ -12,5 +12,7 @@ png = "0.18.1"
 
 # The release build's .wasm carries no symbol names and no producers section from rustc (wasm-ld
 # --strip-all). Debug info is already off in release. tools/check_dist.py checks the built site.
+# wasm-bindgen warns that `target_features` is missing because of `strip = true`; that's accepted: without
+# the strip it switches to externref interop and exports Rust-derived names, for no visible gain (pixatar#11).
 [profile.release]
 strip = true
