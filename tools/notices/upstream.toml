@@ -1,0 +1,150 @@
+# Upstream license files for the crates whose crates.io package ships none (QA's M1 on pixatar#8).
+# Offline, cargo-about falls back to SPDX's bare template for them ("Copyright (c) <year> <copyright holders>"),
+# which names no copyright holder. render.py uses the committed file instead, for exactly this crate and version:
+# a version bump in Cargo.lock fails notices.sh until the entry is re-fetched, and so does a file whose sha256 differs.
+# Each file is the repository's LICENSE at the commit the crate was published from (the crate's .cargo_vcs_info.json
+# names it); the leptos-rs crates have none in their own folder, so it's the repository root's. Fetched 2026-12-13.
+
+[[crate]]
+name = "any_spawner"
+version = "0.2.0"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/d665dd4b89151e5d797df3db5cd2260cbe1e8fae/LICENSE"
+
+[[crate]]
+name = "const_str_slice_concat"
+version = "0.1.0"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/4e23d2b6f1cb74ef7eb08b40ef7f14baa85a7285/LICENSE"
+
+[[crate]]
+name = "either_of"
+version = "0.1.9"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/LICENSE"
+
+[[crate]]
+name = "hydration_context"
+version = "0.2.1"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/1b8ad581142a20310df2f68a7bc34bc48fc5211b/LICENSE"
+
+[[crate]]
+name = "leptos"
+version = "0.7.8"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+
+[[crate]]
+name = "leptos_config"
+version = "0.7.8"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+
+[[crate]]
+name = "leptos_dom"
+version = "0.7.8"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+
+[[crate]]
+name = "leptos_hot_reload"
+version = "0.7.8"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+
+[[crate]]
+name = "leptos_server"
+version = "0.7.8"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+
+[[crate]]
+name = "next_tuple"
+version = "0.1.0"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/d665dd4b89151e5d797df3db5cd2260cbe1e8fae/LICENSE"
+
+[[crate]]
+name = "oco_ref"
+version = "0.2.1"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/5f2d5115537d08043bba0293c406c4f9b97a4dae/LICENSE"
+
+[[crate]]
+name = "or_poisoned"
+version = "0.1.0"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/6865c1f951bfa0bc5b107aa69286a110cd6f45ca/LICENSE"
+
+[[crate]]
+name = "reactive_graph"
+version = "0.1.8"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+
+[[crate]]
+name = "reactive_stores"
+version = "0.1.8"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+
+[[crate]]
+name = "rstml"
+version = "0.12.1"
+license = "MIT"
+file = "licenses/rs-tml-rstml.LICENSE"
+sha256 = "f99321bd5b3678fae12d43f1ae77064b2a0f6db3646c36d5171a38ecd01e744c"
+source = "https://github.com/rs-tml/rstml/blob/dfa36937d343340916cae8e13b9a9c4315acdc0e/LICENSE"
+
+[[crate]]
+name = "server_fn"
+version = "0.7.8"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/9052804ab467ddaff22670554a512fac241f4fec/LICENSE"
+
+[[crate]]
+name = "tachys"
+version = "0.1.9"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/61a23b81760d04b3d91626151613d1f88be0f219/LICENSE"
+
+[[crate]]
+name = "throw_error"
+version = "0.2.0"
+license = "MIT"
+file = "licenses/leptos-rs-leptos.LICENSE"
+sha256 = "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f"
+source = "https://github.com/leptos-rs/leptos/blob/d665dd4b89151e5d797df3db5cd2260cbe1e8fae/LICENSE"
