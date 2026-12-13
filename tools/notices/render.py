@@ -74,7 +74,7 @@ def main(tree_path, about_path, root):
         if hashlib.sha256(data).hexdigest() != e["sha256"]:
             errors.append(f"upstream.toml: {e['file']} doesn't match its sha256 for {e['name']} {e['version']}")
             continue
-        upstream[key] = (e["license"], data.decode("utf-8"), e["source"].split("/blob/")[0])
+        upstream[key] = (e["license"], data.decode("utf-8"), re.split(r"/(?:blob|tree)/", e["source"])[0])
         chosen[key] = {e["license"]}
 
     missing = sorted(tree - set(chosen))
@@ -115,7 +115,7 @@ def main(tree_path, about_path, root):
     for (lid, text, repo), entry in sorted(texts.items(), key=lambda kv: (kv[0][0], sorted(kv[1]["users"]))):
         out += ["", "=" * 78, f"{entry['name']} ({lid})", "Used by: " + ", ".join(f"{n} {v}" for n, v in sorted(entry["users"]))]
         if repo:
-            out.append(f"From: {repo}, its LICENSE (the crates' packages ship none; tools/notices/upstream.toml)")
+            out.append(f"From: {repo} (the crates' packages ship no license file; tools/notices/upstream.toml)")
         out += ["=" * 78, "", text]
     rendered = "\n".join(out) + "\n"
     left = [(rendered.count("\n", 0, m.start()) + 1, m.group(0)) for m in PLACEHOLDER.finditer(rendered)]
