@@ -1,0 +1,49 @@
+"""refresh_upstream.dump writes TOML that reads back to the same entries, whatever a string holds.
+
+    python3 -I -m unittest discover -s tools/notices -p 'test_*.py'
+"""
+import os
+import sys
+import tomllib
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import refresh_upstream  # noqa: E402
+
+HEADER = "# upstream.toml's header\n# a second line"
+BASE = {
+    "name": "some-crate",
+    "version": "1.2.3",
+    "license": "MIT",
+    "file": "licenses/some-crate.LICENSE",
+    "sha256": "0" * 64,
+    "source": "https://github.com/owner/repo/blob/" + "a" * 40 + "/LICENSE",
+}
+
+
+class Dump(unittest.TestCase):
+    def roundtrip(self, entries):
+        text = refresh_upstream.dump(HEADER, entries)
+        self.assertTrue(text.startswith(HEADER + "\n"))
+        self.assertEqual(tomllib.loads(text)["crate"], entries)
+
+    def test_plain(self):
+        self.roundtrip([dict(BASE), dict(BASE, name="other")])
+
+    def test_note_with_quote_backslash_newline_and_unicode(self):
+        note = 'a "quoted" word, a back\\slash, a C:\\path\\, a\nnew line, a tab\t, and Dönszelmann'
+        self.roundtrip([dict(BASE, note=note)])
+
+    def test_every_field_with_quotes(self):
+        self.roundtrip([{k: v + '"\\' for k, v in BASE.items()}])
+
+    def test_the_committed_file_reads_back(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "upstream.toml")
+        text = open(path, encoding="utf-8").read()
+        entries = tomllib.loads(text)["crate"]
+        header = text.split("[[crate]]", 1)[0].rstrip("\n")
+        self.assertEqual(tomllib.loads(refresh_upstream.dump(header, entries))["crate"], entries)
+
+
+if __name__ == "__main__":
+    unittest.main()

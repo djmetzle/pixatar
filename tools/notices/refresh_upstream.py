@@ -104,12 +104,22 @@ def main():
         print(f"ok    {e['name']} {e['version']} -> {new}: {repo}@{sha[:12]} {path}, {file} {tag}")
         e.update(version=new, file=file, sha256=hashlib.sha256(data).hexdigest(),
                  source=f"https://github.com/{repo}/blob/{sha}/{path}")
+    open(UPSTREAM, "w", encoding="utf-8").write(dump(header, entries))
+    return failed
+
+
+def dump(header, entries):
+    """upstream.toml's text: the header comments, then one [[crate]] table per entry.
+
+    Each value is a TOML basic string written by json.dumps: JSON's escapes (\\", \\\\, \\n, \\t, \\uXXXX)
+    are all TOML escapes too, so a note holding a quote, a backslash or a newline still parses
+    (QA's N1 on pixatar#9; tools/notices/test_refresh_upstream.py).
+    """
     out = [header, ""]
     for e in entries:
         keys = ("name", "version", "license", "file", "sha256", "source") + (("note",) if "note" in e else ())
-        out += ["[[crate]]"] + [f'{k} = "{e[k]}"' for k in keys] + [""]
-    open(UPSTREAM, "w", encoding="utf-8").write("\n".join(out))
-    return failed
+        out += ["[[crate]]"] + [f"{k} = {json.dumps(e[k], ensure_ascii=False)}" for k in keys] + [""]
+    return "\n".join(out)
 
 
 if __name__ == "__main__":
