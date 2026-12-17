@@ -1,5 +1,7 @@
 # The Rust release every build uses, local and CI (rustup reads this file and installs it with the
-# wasm target). The newest stable at least 14 days old when pinned (org rule); move it by PR.
+# wasm target and clippy, which the check workflow runs). The newest stable at least 14 days old
+# when pinned (org rule); move it by PR.
 [toolchain]
 channel = "1.100.1"
+components = ["clippy"]
 targets = ["wasm32-unknown-unknown"]
