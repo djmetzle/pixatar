@@ -1,0 +1,93 @@
+name: Check
+
+# Builds, tests and lints every pull request and every push to main. It never deploys: it has
+# read-only access to the repository, no cloud credentials and no secrets.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Python that tools/lint-requirements.txt is resolved for.
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Cargo Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo
+            target
+          key: ${{ runner.os }}-check-cargo-${{ hashFiles('**/Cargo.toml') }}-${{ hashFiles('**/Cargo.lock') }}
+
+      # rust-toolchain.toml names the release, the wasm target and clippy.
+      - name: Toolchain
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+          cargo clippy --version
+
+      - name: Build
+        run: cargo build --locked
+
+      - name: Test
+        run: |
+          cargo test --locked
+          python3 -I -m unittest discover -s tools/notices -p 'test_*.py'
+
+      # The release build runs tools/post-build.sh, which strips the staged site and then checks it
+      # (tools/check_dist.py); a failed check fails the build.
+      - name: Site build
+        run: |
+          cargo install trunk --locked --version 0.22.2
+          trunk build --release
+
+      # src/ stays as it is written: clippy's findings are listed and counted here, and never fail
+      # the job.
+      - name: Clippy (report-only)
+        run: |
+          set +e
+          cargo clippy --locked --target wasm32-unknown-unknown --all-targets --message-format=short 2>&1 | tee "$RUNNER_TEMP/clippy.txt"
+          rc=${PIPESTATUS[0]}
+          warnings=$(grep -cE '^[^ ]+:[0-9]+:[0-9]+: warning' "$RUNNER_TEMP/clippy.txt")
+          errors=$(grep -cE '^[^ ]+:[0-9]+:[0-9]+: error' "$RUNNER_TEMP/clippy.txt")
+          echo "CLIPPY: ${warnings} warnings, ${errors} errors (clippy exit ${rc}; report-only)"
+          if [ $((warnings + errors)) -gt 0 ]; then
+            echo "::warning title=clippy::${warnings} warnings, ${errors} errors (report-only)"
+          fi
+          exit 0
+
+      - name: Python lint tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lint"
+          "$RUNNER_TEMP/lint/bin/pip" install --disable-pip-version-check --require-hashes -r tools/lint-requirements.txt
+
+      # ruff's default rules, no config. tools/ passes, so a new finding fails the job.
+      - name: ruff
+        run: |
+          "$RUNNER_TEMP/lint/bin/ruff" check --output-format=concise tools
+
+      # mypy's defaults, no config. It passes today, so a new finding fails the job.
+      - name: mypy
+        run: |
+          "$RUNNER_TEMP/lint/bin/mypy" tools

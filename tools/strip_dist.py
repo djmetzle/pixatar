@@ -23,12 +23,13 @@ import hashlib
 import os
 import re
 import sys
+from pathlib import Path
 
 HTML_LIKE = (".html", ".svg", ".xml")
 DROP_SECTIONS = {"name", "producers"}
 # A comment on lines of its own goes with those lines; any other goes alone.
-WHOLE_LINE_COMMENT = re.compile(r"(?m)^[ \t]*<!--.*?-->[ \t]*\r?\n", re.S)
-COMMENT = re.compile(r"<!--.*?-->", re.S)
+WHOLE_LINE_COMMENT = re.compile(r"(?m)^[ \t]*<!--.*?-->[ \t]*\r?\n", re.DOTALL)
+COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
 
 def leb128(b, i):
@@ -80,27 +81,27 @@ def main(argv):
     for path in files:
         rel = os.path.relpath(path, root)
         if path.endswith(".wasm"):
-            old = open(path, "rb").read()
+            old = Path(path).read_bytes()
             new, dropped = strip_sections(old)
             if not dropped:
                 continue
-            open(path, "wb").write(new)
+            Path(path).write_bytes(new)
             fixed = 0
             for algo in ("sha256", "sha384", "sha512"):
                 before, after = sri(old, algo), sri(new, algo)
                 for page in pages:
-                    text = open(page, encoding="utf-8").read()
+                    text = Path(page).read_text(encoding="utf-8")
                     if before in text:
                         fixed += text.count(before)
-                        open(page, "w", encoding="utf-8").write(text.replace(before, after))
+                        Path(page).write_text(text.replace(before, after), encoding="utf-8")
             print(f"strip_dist: {rel}: dropped {', '.join(dropped)}; {len(old) - len(new)} bytes; {fixed} integrity attribute(s) updated")
         elif path.endswith(HTML_LIKE):
-            text = open(path, encoding="utf-8").read()
+            text = Path(path).read_text(encoding="utf-8")
             count = len(COMMENT.findall(text))
             if not count:
                 continue
             text = COMMENT.sub("", WHOLE_LINE_COMMENT.sub("", text))
-            open(path, "w", encoding="utf-8").write(text)
+            Path(path).write_text(text, encoding="utf-8")
             print(f"strip_dist: {rel}: {count} HTML comment(s) removed")
     return 0
 

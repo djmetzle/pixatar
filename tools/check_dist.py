@@ -34,6 +34,7 @@ Stdlib only.
 import os
 import re
 import sys
+from pathlib import Path
 
 HTML_LIKE = (".html", ".svg", ".xml", ".webmanifest")
 WASM_NEEDLES = (b"/.cargo/registry", b"/home/")
@@ -118,9 +119,7 @@ def js_comments(src):
                     in_class = True
                 elif ch == "]":
                     in_class = False
-                elif ch == "/" and not in_class:
-                    break
-                elif ch == "\n":
+                elif (ch == "/" and not in_class) or ch == "\n":
                     break
                 i += 1
             i += 1
@@ -198,7 +197,7 @@ def short(text):
 
 def check_file(path, rel):
     problems = []
-    data = open(path, "rb").read()
+    data = Path(path).read_bytes()
     if b"sourceMappingURL" in data:
         problems.append(f"{rel}: sourceMappingURL")
     if rel.endswith(".wasm"):
@@ -239,11 +238,11 @@ def check_file(path, rel):
             body = text[m.start():(len(text) if end < 0 else end + 3)]
             problems.append(f"{rel}:{line_of(text, m.start())}: HTML comment: {short(body)}")
     if lower.endswith(".html"):
-        for m in re.finditer(r"<(script|style)\b([^>]*)>(.*?)</\1\s*>", text, re.S | re.I):
+        for m in re.finditer(r"<(script|style)\b([^>]*)>(.*?)</\1\s*>", text, re.DOTALL | re.IGNORECASE):
             tag, attrs, body = m.group(1).lower(), m.group(2), m.group(3)
-            if tag == "script" and re.search(r"\bsrc\s*=", attrs, re.I):
+            if tag == "script" and re.search(r"\bsrc\s*=", attrs, re.IGNORECASE):
                 continue
-            if tag == "script" and re.search(r"\btype\s*=\s*[\"']?application/(ld\+)?json", attrs, re.I):
+            if tag == "script" and re.search(r"\btype\s*=\s*[\"']?application/(ld\+)?json", attrs, re.IGNORECASE):
                 continue
             scan = js_comments if tag == "script" else css_comments
             for off, comment in scan(body):
