@@ -24,6 +24,7 @@ import sys
 import tomllib
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -45,16 +46,16 @@ def fetch(url):
 
 
 def main():
-    text = open(UPSTREAM, encoding="utf-8").read()
+    text = Path(UPSTREAM).read_text(encoding="utf-8")
     header = text.split("[[crate]]", 1)[0].rstrip("\n")
     entries = tomllib.loads(text).get("crate", [])
-    lock = open(os.path.join(ROOT, "Cargo.lock"), encoding="utf-8").read()
+    lock = Path(ROOT, "Cargo.lock").read_text(encoding="utf-8")
     locked = {}
     for name, version in re.findall(r'name = "([^"]+)"\nversion = "([^"]+)"', lock):
         locked.setdefault(name, []).append(version)
     existing = {}
     for path in sorted(glob.glob(os.path.join(LICENSES, "*"))):
-        existing[open(path, "rb").read()] = "licenses/" + os.path.basename(path)
+        existing[Path(path).read_bytes()] = "licenses/" + os.path.basename(path)
     failed = 0
     for e in entries:
         versions = locked.get(e["name"], [])
@@ -70,10 +71,10 @@ def main():
             print(f"FAIL  {e['name']} {new}: no registry source (run cargo fetch --locked)")
             failed = 1
             continue
-        vcs = json.load(open(os.path.join(src[0], ".cargo_vcs_info.json")))
+        vcs = json.loads(Path(src[0], ".cargo_vcs_info.json").read_text(encoding="utf-8"))
         sha, sub = vcs["git"]["sha1"], vcs.get("path_in_vcs", "")
         repo = re.search(r'^repository = "https://github\.com/([^"/]+/[^"/]+?)(?:\.git)?/?"',
-                         open(os.path.join(src[0], "Cargo.toml"), encoding="utf-8").read(), re.M)
+                         Path(src[0], "Cargo.toml").read_text(encoding="utf-8"), re.MULTILINE)
         if not repo:
             print(f"FAIL  {e['name']} {new}: no GitHub repository in its Cargo.toml; fix by hand")
             failed = 1
@@ -98,13 +99,13 @@ def main():
         tag = "reused"
         if not file:
             file = f"licenses/{repo.replace('/', '-')}-{sha[:12]}.LICENSE"
-            open(os.path.join(HERE, file), "wb").write(data)
+            Path(HERE, file).write_bytes(data)
             existing[data] = file
             tag = "NEW (read it before committing)"
         print(f"ok    {e['name']} {e['version']} -> {new}: {repo}@{sha[:12]} {path}, {file} {tag}")
         e.update(version=new, file=file, sha256=hashlib.sha256(data).hexdigest(),
                  source=f"https://github.com/{repo}/blob/{sha}/{path}")
-    open(UPSTREAM, "w", encoding="utf-8").write(dump(header, entries))
+    Path(UPSTREAM).write_text(dump(header, entries), encoding="utf-8")
     return failed
 
 

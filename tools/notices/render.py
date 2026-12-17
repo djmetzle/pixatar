@@ -23,12 +23,13 @@ import os
 import re
 import sys
 import tomllib
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UPSTREAM = os.path.join(HERE, "upstream.toml")
 # SPDX's template fields for MIT, BSD, ISC and zlib. Apache-2.0's "[yyyy] [name of copyright owner]" is
 # its own appendix (how to apply the license), part of the license's text, so it isn't one.
-PLACEHOLDER = re.compile(r"<(year|copyright holders?|owner|organization)>", re.I)
+PLACEHOLDER = re.compile(r"<(year|copyright holders?|owner|organization)>", re.IGNORECASE)
 
 HEADER = """Third-party software in pixatar
 
@@ -43,11 +44,11 @@ Generated from Cargo.lock by tools/notices/notices.sh (cargo-about). Don't edit 
 
 def main(tree_path, about_path, root):
     tree = set()
-    for line in open(tree_path, encoding="utf-8"):
+    for line in Path(tree_path).read_text(encoding="utf-8").splitlines():
         parts = line.split()
         if len(parts) >= 2 and parts[0] != root:
             tree.add((parts[0], parts[1].lstrip("v")))
-    about = json.load(open(about_path, encoding="utf-8"))
+    about = json.loads(Path(about_path).read_text(encoding="utf-8"))
     chosen = {}
     for lic in about["licenses"]:
         for use in lic["used_by"]:
@@ -63,14 +64,14 @@ def main(tree_path, about_path, root):
     locked = {}
     for name, version in tree:
         locked.setdefault(name, []).append(version)
-    for e in tomllib.load(open(UPSTREAM, "rb")).get("crate", []):
+    for e in tomllib.loads(Path(UPSTREAM).read_text(encoding="utf-8")).get("crate", []):
         key = (e["name"], e["version"])
         if key not in tree:
             have = ", ".join(sorted(locked.get(e["name"], []))) or "none"
             errors.append(f"upstream.toml: {e['name']} {e['version']} isn't in the build (Cargo.lock has: {have});"
                           " re-fetch its license at the new version's commit, or drop the entry")
             continue
-        data = open(os.path.join(HERE, e["file"]), "rb").read()
+        data = Path(HERE, e["file"]).read_bytes()
         if hashlib.sha256(data).hexdigest() != e["sha256"]:
             errors.append(f"upstream.toml: {e['file']} doesn't match its sha256 for {e['name']} {e['version']}")
             continue

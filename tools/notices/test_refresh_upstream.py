@@ -6,9 +6,10 @@ import os
 import sys
 import tomllib
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import refresh_upstream  # noqa: E402
+import refresh_upstream
 
 HEADER = "# upstream.toml's header\n# a second line"
 BASE = {
@@ -39,7 +40,7 @@ class Dump(unittest.TestCase):
 
     def test_the_committed_file_reads_back(self):
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "upstream.toml")
-        text = open(path, encoding="utf-8").read()
+        text = Path(path).read_text(encoding="utf-8")
         entries = tomllib.loads(text)["crate"]
         header = text.split("[[crate]]", 1)[0].rstrip("\n")
         self.assertEqual(tomllib.loads(refresh_upstream.dump(header, entries))["crate"], entries)
