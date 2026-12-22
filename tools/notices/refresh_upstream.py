@@ -30,7 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 UPSTREAM = os.path.join(HERE, "upstream.toml")
 LICENSES = os.path.join(HERE, "licenses")
-REGISTRY = os.path.expanduser("~/.cargo/registry/src/*")
+CARGO_HOME = os.environ.get("CARGO_HOME") or os.path.expanduser("~/.cargo")
+REGISTRY = os.path.join(CARGO_HOME, "registry/src/*")
 NAMES = ("LICENSE", "LICENSE-MIT", "LICENSE.md", "LICENSE.txt")
 UA = {"User-Agent": "djmetzle-org-notices-refresh"}
 
@@ -109,17 +110,23 @@ def main():
     return failed
 
 
+def string(value):
+    """A TOML basic string."""
+    return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
+
+
 def dump(header, entries):
     """upstream.toml's text: the header comments, then one [[crate]] table per entry.
 
     Each value is a TOML basic string written by json.dumps: JSON's escapes (\\", \\\\, \\n, \\t, \\uXXXX)
-    are all TOML escapes too, so a note holding a quote, a backslash or a newline still parses
-    (QA's N1 on pixatar#9; tools/notices/test_refresh_upstream.py).
+    are all TOML escapes too, so a note holding a quote, a backslash or a newline still parses.
+    JSON leaves DEL (U+007F) as it is and TOML doesn't allow it raw, so string() escapes it.
+    tools/notices/test_refresh_upstream.py holds both.
     """
     out = [header, ""]
     for e in entries:
         keys = ("name", "version", "license", "file", "sha256", "source") + (("note",) if "note" in e else ())
-        out += ["[[crate]]"] + [f"{k} = {json.dumps(e[k], ensure_ascii=False)}" for k in keys] + [""]
+        out += ["[[crate]]"] + [f"{k} = {string(e[k])}" for k in keys] + [""]
     return "\n".join(out)
 
 

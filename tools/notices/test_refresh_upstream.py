@@ -35,6 +35,12 @@ class Dump(unittest.TestCase):
         note = 'a "quoted" word, a back\\slash, a C:\\path\\, a\nnew line, a tab\t, and Dönszelmann'
         self.roundtrip([dict(BASE, note=note)])
 
+    def test_every_control_character(self):
+        # TOML allows none of these raw in a basic string except tab; DEL is the one JSON doesn't escape.
+        for code in [*range(0x20), 0x7F]:
+            with self.subTest(code=hex(code)):
+                self.roundtrip([dict(BASE, note=f"a{chr(code)}b")])
+
     def test_every_field_with_quotes(self):
         self.roundtrip([{k: v + '"\\' for k, v in BASE.items()}])
 
